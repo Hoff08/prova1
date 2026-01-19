@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Final Detran (40 Questões) - Sistema Tecnodata</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --success: #28a745;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #e9ecef;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        header h1 { margin: 0; color: var(--primary); }
+        header p { color: #666; font-size: 0.9em; margin-top: 5px; }
+
+        .progress-container {
+            background-color: #eee;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            height: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--success);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            background: #fff;
+        }
+
+        .q-number {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .q-text {
+            font-size: 1.15em;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-label:hover {
+            background-color: var(--light);
+            border-color: #ced4da;
+        }
+
+        /* Esconde o input radio padrão */
+        .option-label input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Estilo quando selecionado */
+        .option-label.selected {
+            border-color: var(--primary);
+            background-color: #e7f1ff;
+        }
+
+        /* Estilos de Feedback Final */
+        .option-label.correct-answer {
+            background-color: #d4edda !important;
+            border-color: var(--success) !important;
+            color: #155724;
+        }
+
+        .option-label.wrong-answer {
+            background-color: #f8d7da !important;
+            border-color: var(--danger) !important;
+            color: #721c24;
+        }
+
+        .btn-submit {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            display: block;
+            width: 100%;
+            margin-top: 30px;
+            transition: background 0.3s;
+        }
+
+        .btn-submit:hover { background-color: #218838; }
+
+        .result-panel {
+            text-align: center;
+            display: none;
+            padding: 20px;
+            background: #d1e7dd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid var(--success);
+        }
+
+        .badge-type {
+            font-size: 0.8em;
+            background: #eee;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #666;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Simulado Oficial C1 (40 Questões)</h1>
+        <p>Baseado no Banco de Questões Tecnodata (Meio Ambiente, Cidadania, Placas e Mecânica)</p>
+    </header>
+
+    <div class="result-panel" id="resultPanel">
+        <h2 id="scoreTitle"></h2>
+        <p id="scoreText" style="font-size: 1.2em;"></p>
+        <button onclick="location.reload()" style="padding: 10px 20px; cursor:pointer;">Tentar Novamente</button>
+    </div>
+
+    <form id="quizForm">
+        <!-- As questões serão injetadas aqui pelo JavaScript -->
+        <div id="questionsContainer"></div>
+
+        <button type="button" class="btn-submit" onclick="submitQuiz()">CORRIGIR PROVA AGORA</button>
+    </form>
+</div>
+
+<script>
+    // Banco de Dados baseado nas suas fotos e no padrão da próxima prova (C1)
+    const questions = [
+        // --- MEIO AMBIENTE E CIDADANIA (Foco C1 - Páginas 41-45 das fotos) ---
+        {
+            category: "Meio Ambiente",
+            text: "Os motores a diesel dos caminhões e ônibus, quando mal regulados, poluem muito o meio ambiente. O órgão que estabelece os padrões de emissão é:",
+            options: ["CONAMA", "PROCONVE", "IBAMA", "DETRAN"],
+            correct: 0
+        },
+        {
+            category: "Meio Ambiente",
+            text: "Qual a relação de combustíveis ordenada do MENOS poluente para o MAIS poluente?",
+            options: ["Diesel, Gasolina, Gás Natural", "Gasolina, Diesel, Gás Natural", "Gás Natural, Gasolina, Diesel", "Diesel, Gás Natural, Gasolina"],
+            correct: 2
+        },
+        {
+            category: "Meio Ambiente",
+            text: "É equipamento obrigatório destinado ao controle de emissão de gases poluentes e ruído:",
+            options: ["Carburador", "Catalisador", "Ventoinha", "Filtro de óleo"],
+            correct: 1
+        },
+        {
+            category: "Meio Ambiente",
+            text: "No interior de túneis longos, é aconselhável instalar exaustores porque acumulam-se:",
+            options: ["Apenas vapor d'água", "Apenas fumaça visível", "Gases tóxicos e fumaça", "Oxigênio puro"],
+            correct: 2
+        },
+        {
+            category: "Cidadania",
+            text: "Ao ver uma mãe com criança tentando atravessar num cruzamento sem sinal, você:",
+            options: ["Buzina para alertar", "Acelera para liberar a via", "Passa devagar", "Sinaliza, para e aguarda a travessia"],
+            correct: 3
+        },
+        {
+            category: "Meio Ambiente",
+            text: "Trafegar com veículo derramando óleo e fumaça em excesso é uma atitude:",
+            options: ["Correta para veículos antigos", "De desrespeito e agressão ao meio ambiente", "Aceitável em estradas", "Necessária para limpeza do motor"],
+            correct: 1
+        },
+        {
+            category: "Cidadania",
+            text: "O controle de emissão de gases e ruídos previsto no CTB é:",
+            options: ["Obrigatório para todo veículo automotor", "Obrigatório só para caminhões", "Opcional para carros de passeio", "Exigido apenas na fabricação"],
+            correct: 0
+        },
+        {
+            category: "Meio Ambiente",
+            text: "Veículos que têm maior potencial de poluição do ar:",
+            options: ["Utilizam eletricidade", "Movidos a propulsão humana", "Utilizam Gasolina ou Diesel", "Utilizam Gás Natural"],
+            correct: 2
+        },
+        {
+            category: "Cidadania",
+            text: "Nas grandes cidades, a Poluição Sonora causa:",
+            options: ["Apenas desconforto leve", "Irritabilidade, estresse e danos auditivos", "Melhora na atenção do condutor", "Não causa problemas de saúde"],
+            correct: 1
+        },
+        {
+            category: "Infração/Ambiente",
+            text: "Atirar do veículo ou abandonar na via objetos ou substâncias é uma infração:",
+            options: ["Leve", "Média", "Grave", "Gravíssima"],
+            correct: 1
+        },
+
+        // --- SINALIZAÇÃO (Do seu caderno de questões) ---
+        {
+            category: "Sinalização",
+            text: "Diante da placa R-1 (PARE), o condutor deve:",
+            options: ["Reduzir a velocidade e entrar", "Parar somente se vier outro carro", "Parar obrigatória e totalmente o veículo", "Dar seta e avançar"],
+            correct: 2
+        },
+        {
+            category: "Sinalização",
+            text: "[Placa A-25 Seta Cima/Baixo] Diante desta placa você entende:",
+            options: ["Sentido Único", "Mão Dupla Adiante", "Início de pista dupla", "Fim de pista dupla"],
+            correct: 1
+        },
+        {
+            category: "Sinalização",
+            text: "A Placa A-21a (Pista Estreita ao Centro) alerta que a pista vai se estreitar:",
+            options: ["No lado direito", "No lado esquerdo", "Em ambos os lados", "Não há estreitamento"],
+            correct: 2
+        },
+        {
+            category: "Sinalização",
+            text: "Diante da placa R-19 (80 km/h), o condutor entende que:",
+            options: ["Deve transitar sempre a 80km/h", "É a velocidade máxima permitida", "É a velocidade mínima permitida", "É uma sugestão de velocidade"],
+            correct: 1
+        },
+        {
+            category: "Sinalização",
+            text: "As marcas no chão de cor AMARELA CONTÍNUA indicam:",
+            options: ["Proibido ultrapassar", "Permitido ultrapassar", "Sentido único", "Estacionamento permitido"],
+            correct: 0
+        },
+        {
+            category: "Sinalização",
+            text: "O condutor ao ouvir UM silvo breve do agente, deve:",
+            options: ["Parar", "Diminuir a marcha", "Acender as lanternas", "Seguir em frente (Atenção)"],
+            correct: 3
+        },
+        {
+            category: "Sinalização",
+            text: "Placas de fundo amarelo são classificadas como:",
+            options: ["Regulamentação", "Advertência", "Indicação", "Educativas"],
+            correct: 1
+        },
+        {
+            category: "Sinalização",
+            text: "A cor VERMELHA no pavimento (chão) é usada para:",
+            options: ["Dividir fluxos opostos", "Ciclovias e símbolos de hospitais", "Estacionamento regular", "Borda da pista"],
+            correct: 1
+        },
+        {
+            category: "Sinalização",
+            text: "[Placa Cruz de Santo André] Indica a existência de:",
+            options: ["Cruzamento de vias", "Passagem de nível com linha férrea", "Igreja à frente", "Cruzamento perigoso"],
+            correct: 1
+        },
+        {
+            category: "Sinalização",
+            text: "Para indicar mudança de faixa, a linha deve ser:",
+            options: ["Contínua", "Seccionada (Tracejada)", "Dupla contínua", "Vermelha"],
+            correct: 1
+        },
+
+        // --- INFRAÇÕES E DEFENSIVA (Mistura B1/C1) ---
+        {
+            category: "Infrações",
+            text: "Dirigir veículo com a CNH cassada ou suspensa é infração:",
+            options: ["Grave", "Média", "Gravíssima (Multa x3 ou x5)", "Leve"],
+            correct: 2
+        },
+        {
+            category: "Direção Defensiva",
+            text: "Para evitar colisão com o veículo da frente, usa-se a regra:",
+            options: ["Dos 10 metros", "Dois segundos", "Dois minutos", "Freiar bruscamente"],
+            correct: 1
+        },
+        {
+            category: "Direção Defensiva",
+            text: "Ofuscamento e Penumbra são condições adversas de:",
+            options: ["Tempo", "Via", "Luz", "Trânsito"],
+            correct: 2
+        },
+        {
+            category: "Infrações",
+            text: "Usar a buzina prolongadamente e sucessivamente a qualquer pretexto:",
+            options: ["É permitido", "É infração de trânsito", "É direção defensiva", "É direito do cidadão"],
+            correct: 1
+        },
+        {
+            category: "Direção Defensiva",
+            text: "O fenômeno onde o pneu perde contato com o solo devido à água é:",
+            options: ["Derrapagem", "Aquaplanagem (Hidroplanagem)", "Frenagem", "Subesterçamento"],
+            correct: 1
+        },
+        {
+            category: "Infrações",
+            text: "A cassação da CNH pode ocorrer quando:",
+            options: ["O condutor dirige estando suspenso", "Comete infração média", "Fura o sinal vermelho", "Estaciona na contramão"],
+            correct: 0
+        },
+        {
+            category: "Defensiva",
+            text: "Em descida de serra (declive), o procedimento seguro é:",
+            options: ["Descer em ponto morto (banguela)", "Desligar o motor", "Descer com câmbio engrenado", "Frear constantemente"],
+            correct: 2
+        },
+        {
+            category: "Mecânica",
+            text: "Equipamento que gera energia elétrica para carregar a bateria:",
+            options: ["Motor de arranque", "Alternador (ou Dínamo)", "Carburador", "Velas"],
+            correct: 1
+        },
+        {
+            category: "Primeiros Socorros",
+            text: "Em caso de hemorragia externa, deve-se:",
+            options: ["Fazer torniquete", "Dar água para beber", "Fazer compressão no local com pano limpo", "Jogar pó de café"],
+            correct: 2
+        },
+        {
+            category: "Primeiros Socorros",
+            text: "A vítima de acidente de moto está caída de capacete. Você deve:",
+            options: ["Retirar o capacete imediatamente", "Não retirar o capacete", "Sentar a vítima", "Dar analgésico"],
+            correct: 1
+        },
+
+        // --- COMPLEMENTO (Para fechar 40) ---
+        { category: "Normas", text: "A prioridade no trânsito é sempre:", options: ["Do veículo maior", "Do transporte coletivo", "Do Pedestre (vulnerável)", "Da motocicleta"], correct: 2 },
+        { category: "Normas", text: "Veículos prestadores de utilidade pública (luz, água) gozam de:", options: ["Prioridade absoluta", "Livre parada e estacionamento quando em serviço", "Livre circulação sempre", "Imunidade de multas"], correct: 1 },
+        { category: "Infração", text: "Transitar em marcha à ré, salvo na distância necessária para pequenas manobras:", options: ["Permitido sempre", "Proibido sempre", "Infração Grave", "Infração Leve"], correct: 2 },
+        { category: "Defensiva", text: "O cinto de segurança é obrigatório para:", options: ["Só motorista", "Só quem vai na frente", "Todos os ocupantes do veículo", "Só em rodovias"], correct: 2 },
+        { category: "Defensiva", text: "Em caso de chuva intensa, o condutor deve:", options: ["Aumentar a velocidade", "Acender o pisca alerta e parar na pista", "Reduzir a velocidade e manter distância", "Usar luz alta"], correct: 2 },
+        { category: "Sinalização", text: "Placa A-32a (Trânsito de Pedestres):", options: ["Proíbe pedestres", "Alerta sobre travessia de pedestres", "Obriga o pedestre a parar", "Área escolar"], correct: 1 },
+        { category: "Mecânica", text: "A falta de balanceamento das rodas causa:", options: ["Trepidações no volante", "Carro puxando para um lado", "Superaquecimento", "Falta de freio"], correct: 0 },
+        { category: "Mecânica", text: "O termômetro no painel indica a temperatura:", options: ["Externa", "Do óleo", "Da água de arrefecimento do motor", "Do ar condicionado"], correct: 2 },
+        { category: "Meio Ambiente", text: "O CONAMA é um órgão:", options: ["Normativo e Consultivo do Meio Ambiente", "Executivo de Trânsito", "Rodoviário", "Municipal"], correct: 0 },
+        { category: "Cidadania", text: "Não constitui um dos automalismos incorretos:", options: ["Mão na alavanca de câmbio", "Pé no pedal de embreagem", "Posição correta das mãos no volante (9h15)", "Braço para fora"], correct: 2 }
+    ];
+
+    function loadQuiz() {
+        const container = document.getElementById('questionsContainer');
+        questions.forEach((q, index) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = 'question-card';
+            
+            let optionsHTML = '';
+            q.options.forEach((opt, optIndex) => {
+                optionsHTML += `
+                    <label class="option-label" onclick="selectOption(${index}, ${optIndex}, this)">
+                        <input type="radio" name="q${index}" value="${optIndex}">
+                        ${String.fromCharCode(65+optIndex)}) ${opt}
+                    </label>
+                `;
+            });
+
+            qDiv.innerHTML = `
+                <span class="q-number">QUESTÃO ${index + 1} <span class="badge-type">${q.category.toUpperCase()}</span></span>
+                <div class="q-text">${q.text}</div>
+                <div class="options-grid">
+                    ${optionsHTML}
+                </div>
+            `;
+            container.appendChild(qDiv);
+        });
+    }
+
+    function selectOption(qIndex, optIndex, labelElement) {
+        // Remove 'selected' visual class from other options in this question
+        const allLabels = labelElement.parentElement.querySelectorAll('.option-label');
+        allLabels.forEach(l => l.classList.remove('selected'));
+        
+        // Add visual selection to click
+        labelElement.classList.add('selected');
+        
+        // Actually check the radio button
+        const radioButton = labelElement.querySelector('input');
+        radioButton.checked = true;
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        let unanswered = 0;
+
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const qCard = document.getElementsByClassName('question-card')[index];
+            const options = qCard.querySelectorAll('.option-label');
+
+            // Limpa estilos anteriores
+            options.forEach(opt => {
+                opt.classList.remove('correct-answer', 'wrong-answer');
+                opt.style.pointerEvents = 'none'; // Trava cliques após corrigir
+            });
+
+            // Mostra qual era a certa sempre
+            options[q.correct].classList.add('correct-answer');
+
+            if (selected) {
+                const answer = parseInt(selected.value);
+                if (answer === q.correct) {
+                    score++;
+                } else {
+                    // Se errou, pinta a que ele marcou de vermelho
+                    options[answer].classList.add('wrong-answer');
+                }
+            } else {
+                unanswered++;
+            }
+        });
+
+        // Mostra Resultado
+        const resultPanel = document.getElementById('resultPanel');
+        const scoreTitle = document.getElementById('scoreTitle');
+        const scoreText = document.getElementById('scoreText');
+        const btnSubmit = document.querySelector('.btn-submit');
+
+        resultPanel.style.display = 'block';
+        btnSubmit.style.display = 'none'; // Esconde botão
+
+        // Lógica de Aprovação (Corte de 70% = 28 questões)
+        if (score >= 28) {
+            resultPanel.style.background = "#d4edda";
+            resultPanel.style.borderColor = "#28a745";
+            resultPanel.style.color = "#155724";
+            scoreTitle.innerHTML = "🎉 PARABÉNS! VOCÊ PASSOU!";
+        } else {
+            resultPanel.style.background = "#f8d7da";
+            resultPanel.style.borderColor = "#dc3545";
+            resultPanel.style.color = "#721c24";
+            scoreTitle.innerHTML = "⚠️ VOCÊ FOI REPROVADO (TREINE MAIS!)";
+        }
+
+        scoreText.innerHTML = `Você acertou <b>${score}</b> de 40 questões.<br>Mínimo para passar: 28.`;
+        
+        // Rola a tela para o topo
+        window.scrollTo(0, 0);
+    }
+
+    // Inicia o Simulado
+    window.onload = loadQuiz;
+</script>
+
+</body>
+</html>
